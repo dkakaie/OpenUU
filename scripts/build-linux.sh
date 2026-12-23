@@ -67,6 +67,15 @@ if [ ! -f "$BIN_PATH" ]; then
 fi
 strip "$BIN_PATH" 2>/dev/null || true
 
+# Declare the glibc this binary actually needs, so apt rejects an unsupported system up front
+# instead of installing an app that cannot start.
+GLIBC_MIN="$(objdump -T "$BIN_PATH" | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -Vu | tail -n 1)"
+if [ -z "$GLIBC_MIN" ]; then
+  echo "ERROR: Could not determine the glibc version required by $BIN_PATH" >&2
+  exit 1
+fi
+echo "    Requires glibc >= ${GLIBC_MIN}"
+
 echo "==> 2/3 Packaging Debian/Ubuntu/Mint installer (.deb, Debian version ${DEB_VERSION})..."
 PKG_STAGE="$(mktemp -d)"
 trap 'rm -rf "$PKG_STAGE"' EXIT
@@ -104,7 +113,7 @@ Section: net
 Priority: optional
 Architecture: ${DEB_ARCH}
 Installed-Size: ${INSTALLED_KB}
-Depends: libc6, libdbus-1-3, libgtk-4-1, libadwaita-1-0, libgstreamer1.0-0, libgstreamer-plugins-base1.0-0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-libav, libpulse0, libx11-6, libxcomposite1, libxdamage1, libxfixes3, libxtst6, libxrandr2
+Depends: libc6 (>= ${GLIBC_MIN}), libdbus-1-3, libgtk-4-1 (>= 4.6), libadwaita-1-0, libgstreamer1.0-0, libgstreamer-plugins-base1.0-0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-libav, libpulse0, libx11-6, libxcomposite1, libxdamage1, libxfixes3, libxtst6, libxrandr2
 Recommends: gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-pipewire, gstreamer1.0-gtk4, xdg-desktop-portal
 Maintainer: OpenUU Contributors <https://github.com/onekb/OpenUU>
 Homepage: https://openuu.1kb.ren

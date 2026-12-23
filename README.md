@@ -145,7 +145,7 @@ Prebuilt packages are on [**GitHub Releases**](https://github.com/onekb/OpenUU/r
 | :--- | :--- | :--- | :--- |
 | **macOS (Apple Silicon & Intel)** | Client & Host | `OpenUU-*-macOS-arm64.dmg` (Apple Silicon)<br />`OpenUU-*-macOS-x86_64.dmg` (Intel) | macOS 14.0+; Single-App Window, Full Desktop, Launch at Login & auto-start Host |
 | **Windows (x64)** | Client & Host | `OpenUU-*-Windows-x64-Setup.exe` (installer)<br />`OpenUU-*-Windows-x64.zip` (portable) | Windows 10 / 11 64-bit; optional `SYSTEM` background service for lock-screen unlock & UAC, plus launch-at-startup & auto-start Host in both service and portable modes |
-| **Linux (X11 & Wayland)** | Client & Host | `OpenUU-*-Linux-amd64.deb` / `arm64.deb`<br />`OpenUU-*-Linux-*.tar.gz` | Linux Mint 22.3+ (X11) & Ubuntu 24.04 / 26.04+ (GNOME Wayland); native `XComposite` single-window & full-desktop on X11, `xdg-desktop-portal` + PipeWire + companion GNOME Shell Extension on Wayland |
+| **Linux (X11 & Wayland)** | Client & Host | `OpenUU-*-Linux-amd64.deb` / `arm64.deb`<br />`OpenUU-*-Linux-*.tar.gz` | Ubuntu 22.04+ & Linux Mint 22.3+ (X11), Ubuntu 22.04+ (GNOME Wayland; single-app windows need GNOME 45+, i.e. Ubuntu 24.04+); native `XComposite` single-window & full-desktop on X11, `xdg-desktop-portal` + PipeWire + companion GNOME Shell Extension on Wayland |
 | **HarmonyOS NEXT (PC / Tablet / Phone)** | Client | [AppGallery Open Beta](https://openuu.1kb.ren/#harmonyos)<br />`OpenUU-*-HarmonyOS-unsigned-arm64.hap` | HarmonyOS NEXT (`2in1` PC, Tablet & Phone, `arm64`); independent multi-window workbench on PC, adaptive touch workbench on tablet & phone |
 | **Android** | Client & Host | `OpenUU-*-Android-arm64.apk` | Android 8.0+ (`arm64-v8a`); host offers Basic (full screen) and Multi-Window (per-app) modes |
 | **iOS / iPadOS** | Client | `OpenUU-*-iOS-unsigned.ipa` | iOS 17.0+; unsigned IPA for sideloading |
@@ -190,7 +190,7 @@ mkdir openuu && tar -xzf OpenUU-*-Linux-x86_64.tar.gz -C openuu
 ```
 
 - **X11**: Single-App Window (via `XComposite`) and Full Desktop work out of the box.
-- **GNOME Wayland**: Full Desktop goes through `xdg-desktop-portal` + PipeWire, so GNOME asks you to pick a screen the first time. Single-App Window uses the bundled companion GNOME Shell Extension, which OpenUU installs and enables for you; log out and back in once if GNOME Shell hasn't loaded it yet.
+- **GNOME Wayland**: Full Desktop goes through `xdg-desktop-portal` + PipeWire, so GNOME asks you to pick a screen the first time. Single-App Window uses the bundled companion GNOME Shell Extension, which OpenUU installs and enables for you; log out and back in once if GNOME Shell hasn't loaded it yet. The extension needs GNOME 45 or later; on Ubuntu 22.04 (GNOME 42), choose **Ubuntu on Xorg** at the login screen to use Single-App Window.
 
 </details>
 
@@ -333,6 +333,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build-windows.ps1
 
 **Linux Client & Host (X11 & Wayland)**
 ```bash
+# Build on Ubuntu 22.04 for packages that also run on 22.04; the result needs the build machine's glibc or newer.
 ./scripts/build-linux.sh
 # Output: ./build/linux/OpenUU-v*-Linux-amd64.deb (or arm64.deb) and portable .tar.gz
 # Headless X11 + Wayland E2E verification: ./scripts/verify-linux-e2e.sh
