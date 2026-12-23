@@ -539,7 +539,7 @@ impl SessionWindowController {
                     pw.popup_fixed.move_(&existing.picture, px, py);
                 } else {
                     let pic = gtk4::Picture::new();
-                    pic.set_content_fit(gtk4::ContentFit::Fill);
+                    pic.set_keep_aspect_ratio(false);
                     pic.set_can_shrink(true);
                     pic.set_size_request(pw_w, pw_h);
                     pw.popup_fixed.put(&pic, px, py);
@@ -725,7 +725,7 @@ impl SessionWindowController {
         overlay.set_focusable(true);
 
         let main_picture = gtk4::Picture::new();
-        main_picture.set_content_fit(gtk4::ContentFit::Fill);
+        main_picture.set_keep_aspect_ratio(false);
         main_picture.set_can_shrink(true);
         main_picture.set_hexpand(true);
         main_picture.set_vexpand(true);

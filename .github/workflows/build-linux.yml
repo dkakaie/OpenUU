@@ -23,16 +23,19 @@ jobs:
             portable_arch: arm64
 
     runs-on: ${{ matrix.runner }}
+    # Build against the oldest supported distro (glibc 2.35, GTK 4.6, libadwaita 1.1):
+    # binaries linked against a newer glibc refuse to start on Ubuntu 22.04.
+    container: ubuntu:22.04
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Install Linux GTK4, GStreamer, PipeWire/PulseAudio, and X11 build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          apt-get update
+          apt-get install -y --no-install-recommends \
             build-essential \
+            ca-certificates \
+            curl \
+            git \
             cmake \
             pkg-config \
             dpkg-dev \
@@ -50,6 +53,9 @@ jobs:
             libxtst-dev \
             libxrandr-dev
 
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
@@ -64,6 +70,11 @@ jobs:
         run: |
           chmod +x ./scripts/build-linux.sh
           CARGO_TARGET_DIR="${RUNNER_TEMP}/openuu-linux-target" ./scripts/build-linux.sh
+
+      - name: Install the .deb and check it starts on Ubuntu 22.04
+        run: |
+          apt-get install -y --no-install-recommends ./build/linux/OpenUU-Linux-${{ matrix.deb_arch }}.deb
+          openuu --version
 
       - name: Stage Linux release artifacts
         run: |

@@ -145,7 +145,7 @@ OpenUU 最多尝试三个物理网卡 IPv4 地址，校验 STUN 回包后，用�
 | :--- | :--- | :--- | :--- |
 | **macOS（Apple Silicon 与 Intel）** | 控制端 & 被控端 | `OpenUU-*-macOS-arm64.dmg`（Apple Silicon）<br />`OpenUU-*-macOS-x86_64.dmg`（Intel） | macOS 14.0+；支持窗口独立远程、整屏桌面、开机自启与启动后自动开启被控 |
 | **Windows (64 位)** | 控制端 & 被控端 | `OpenUU-*-Windows-x64-Setup.exe`（安装版）<br />`OpenUU-*-Windows-x64.zip`（便携版） | Windows 10 / 11 64 位；可选安装 `SYSTEM` 后台服务（锁屏解锁、UAC 控制），服务与便携模式均支持开机自启与启动后自动开启被控 |
-| **Linux (X11 & Wayland)** | 控制端 & 被控端 | `OpenUU-*-Linux-amd64.deb` / `arm64.deb`<br />`OpenUU-*-Linux-*.tar.gz` | Linux Mint 22.3+（X11）与 Ubuntu 24.04 / 26.04+（GNOME Wayland）；X11 原生支持 `XComposite` 单窗与整屏，Wayland 支持标准 `xdg-desktop-portal` 整屏及配套 GNOME 单窗增强扩展 |
+| **Linux (X11 & Wayland)** | 控制端 & 被控端 | `OpenUU-*-Linux-amd64.deb` / `arm64.deb`<br />`OpenUU-*-Linux-*.tar.gz` | Ubuntu 22.04+ 与 Linux Mint 22.3+（X11）、Ubuntu 22.04+（GNOME Wayland；单窗模式需 GNOME 45+，即 Ubuntu 24.04+）；X11 原生支持 `XComposite` 单窗与整屏，Wayland 支持标准 `xdg-desktop-portal` 整屏及配套 GNOME 单窗增强扩展 |
 | **鸿蒙 HarmonyOS NEXT（PC / 平板 / 手机）** | 控制端 | [华为应用市场公开测试](https://openuu.1kb.ren/#harmonyos)<br />`OpenUU-*-HarmonyOS-unsigned-arm64.hap` | HarmonyOS NEXT（鸿蒙 PC `2in1`、平板、手机，`arm64`）；PC 端支持独立多窗口工作台，平板与手机支持自适应触控工作台 |
 | **Android** | 控制端 & 被控端 | `OpenUU-*-Android-arm64.apk` | Android 8.0+（`arm64-v8a`）；被控端提供基础（整屏）与多窗口（按应用）两种模式 |
 | **iOS / iPadOS** | 控制端 | `OpenUU-*-iOS-unsigned.ipa` | iOS 17.0+；未签名 IPA，需自签安装 |
@@ -190,7 +190,7 @@ mkdir openuu && tar -xzf OpenUU-*-Linux-x86_64.tar.gz -C openuu
 ```
 
 - **X11**：窗口独立远程（基于 `XComposite`）与整屏桌面开箱即用。
-- **GNOME Wayland**：整屏桌面通过 `xdg-desktop-portal` + PipeWire 实现，首次使用时 GNOME 会请你选择要共享的屏幕。窗口独立远程依赖随包附带的配套 GNOME Shell 扩展，OpenUU 会自动安装并启用；如果 GNOME Shell 尚未加载，注销并重新登录一次即可。
+- **GNOME Wayland**：整屏桌面通过 `xdg-desktop-portal` + PipeWire 实现，首次使用时 GNOME 会请你选择要共享的屏幕。窗口独立远程依赖随包附带的配套 GNOME Shell 扩展，OpenUU 会自动安装并启用；如果 GNOME Shell 尚未加载，注销并重新登录一次即可。该扩展需要 GNOME 45 或更高版本；Ubuntu 22.04（GNOME 42）请在登录界面选择 **Ubuntu on Xorg** 会话以使用窗口独立远程。
 
 </details>
 
@@ -333,6 +333,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build-windows.ps1
 
 **Linux 控制端 & 被控端（X11 & Wayland）**
 ```bash
+# 如需安装包兼容 Ubuntu 22.04，请在 22.04 上构建；产物要求 glibc 不低于构建机版本。
 ./scripts/build-linux.sh
 # 产物：./build/linux/OpenUU-v*-Linux-amd64.deb（或 arm64.deb）及便携版 .tar.gz
 # 无头 X11 + Wayland 端到端自动化验证：./scripts/verify-linux-e2e.sh
