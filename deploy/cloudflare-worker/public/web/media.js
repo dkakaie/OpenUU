@@ -220,6 +220,10 @@ export class WindowVideoDecoder {
     this.onNeedKeyframe = onNeedKeyframe;
     this.onHevcUnsupported = onHevcUnsupported;
     this.hevcFailCount = 0;
+    // Chrome on Linux often has no usable hardware H.264 decoder, and "prefer-hardware" then fails
+    // instead of falling back. Switch this window to software once hardware fails without any output.
+    this.useSoftwareH264 = false;
+    this.awaitingFirstHardwareH264Frame = false;
     this.decoder = null;
     this.configuredCodec = 0;
     this.lastVps = null;
@@ -263,6 +267,7 @@ export class WindowVideoDecoder {
           this.logicalWidth = matched.logW;
           this.logicalHeight = matched.logH;
         }
+        this.awaitingFirstHardwareH264Frame = false;
         this.fpsCount += 1;
         this.lastOutputAt = performance.now();
         this.stalledChunksSinceOutput = 0;
@@ -299,6 +304,13 @@ export class WindowVideoDecoder {
   }
 
   resetAndRequestKeyframe() {
+    if (this.awaitingFirstHardwareH264Frame) {
+      this.awaitingFirstHardwareH264Frame = false;
+      this.useSoftwareH264 = true;
+      console.warn(
+        `[OpenUU WebCodecs] window ${this.windowId} hardware H.264 produced no frames; using software decoding`
+      );
+    }
     if (this.decoder && this.decoder.state !== "closed") {
       try {
         this.decoder.close();
@@ -410,12 +422,14 @@ export class WindowVideoDecoder {
         const cfgObj = isHevc
           ? buildHevcConfig(this.lastVps, this.lastSps, this.lastPps)
           : buildAvcConfig(this.lastSps, this.lastPps);
+        const useSoftware = !isHevc && this.useSoftwareH264;
+        this.awaitingFirstHardwareH264Frame = !isHevc && !useSoftware;
         dec.configure({
           codec: cfgObj.codec,
           description: cfgObj.description,
           codedWidth: width || undefined,
           codedHeight: height || undefined,
-          hardwareAcceleration: "prefer-hardware",
+          hardwareAcceleration: useSoftware ? "prefer-software" : "prefer-hardware",
           optimizeForLatency: true,
         });
         this.configuredCodec = codec;
